@@ -2,4 +2,4 @@ spring:
   application:
     name: applications-mcp
   datasource:
-    url: jdbc:sqlite:./data/app.db
+    url: jdbc:sqlite:./data/app.db?foreign_keys=on
