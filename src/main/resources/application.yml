@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: applications-mcp
+  datasource:
+    url: jdbc:sqlite:./data/app.db
