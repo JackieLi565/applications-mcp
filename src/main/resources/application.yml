@@ -3,3 +3,8 @@ spring:
     name: applications-mcp
   datasource:
     url: jdbc:sqlite:./data/app.db?foreign_keys=on
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
