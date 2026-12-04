@@ -1,10 +1,17 @@
 spring:
   application:
-    name: applications-mcp
+    name: job-applications-mcp
   datasource:
-    url: jdbc:sqlite:./data/app.db?foreign_keys=on
+    url: jdbc:sqlite:${APPLICATIONS_DB:./data/app.db}?foreign_keys=on
   jpa:
     database-platform: org.hibernate.community.dialect.SQLiteDialect
     open-in-view: false
     hibernate:
       ddl-auto: none
+  ai:
+    mcp:
+      server:
+        name: ${spring.application.name}
+        version: 0.0.1
+        protocol: streamable
+        stdio: false
