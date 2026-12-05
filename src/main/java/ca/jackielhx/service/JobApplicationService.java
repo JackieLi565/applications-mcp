@@ -53,19 +53,21 @@ public class JobApplicationService {
             @McpToolParam(description = "Job posting URL", required = false) String url,
             @McpToolParam(description = "Location names for the position", required = false) List<@NotBlank String> locations) {
         JobApplication application = new JobApplication();
+
         application.setCompany(findOrCreateCompany(company));
         application.setPosition(position.strip());
         application.setStatus(ApplicationStatus.APPLIED);
         application.setSubmittedDate(submittedDate == null ? LocalDate.now() : submittedDate);
         application.setResumeVersion(resumeVersion);
         application.setUrl(url);
+
         if (locations != null)
             application.setLocations(resolveLocations(locations));
 
         return JobApplicationSummary.from(jobApplications.saveAndFlush(application));
     }
 
-    @McpTool(name = "update_application_details", description = "Update the details of an existing job application by ID. Only provided fields are changed; status and closed date remain unchanged.", annotations = @McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true, openWorldHint = false))
+    @McpTool(name = "update_application_details", description = "Update the details of an existing job application by ID. Only provided fields are changed.", annotations = @McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true, openWorldHint = false))
     @Transactional
     public JobApplicationSummary updateApplicationDetails(
             @McpToolParam(description = "ID of the job application to update") @NotNull Long id,
@@ -77,6 +79,7 @@ public class JobApplicationService {
             @McpToolParam(description = "New job posting URL", required = false) String url,
             @McpToolParam(description = "Replacement set of location names", required = false) List<@NotBlank String> locations) {
         JobApplication application = findApplication(id);
+
         if (company != null)
             application.setCompany(findOrCreateCompany(company));
         if (position != null)
@@ -95,6 +98,7 @@ public class JobApplicationService {
                         "update_application_details cannot close an application; use close_application instead");
             application.reopenApplication(status);
         }
+
         return JobApplicationSummary.from(jobApplications.saveAndFlush(application));
     }
 
@@ -105,6 +109,7 @@ public class JobApplicationService {
             @McpToolParam(description = "Date the application was closed (ISO-8601, e.g. 2026-12-04). Defaults to today.", required = false) LocalDate closedDate) {
         JobApplication application = findApplication(id);
         application.closeApplication(closedDate == null ? LocalDate.now() : closedDate);
+
         return JobApplicationSummary.from(jobApplications.saveAndFlush(application));
     }
 
@@ -115,6 +120,7 @@ public class JobApplicationService {
         JobApplication application = findApplication(id);
         JobApplicationSummary summary = JobApplicationSummary.from(application);
         jobApplications.delete(application);
+
         return summary;
     }
 
