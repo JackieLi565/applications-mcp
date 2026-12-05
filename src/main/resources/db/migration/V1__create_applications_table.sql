@@ -12,13 +12,13 @@ CREATE TABLE applications (
     id             INTEGER PRIMARY KEY,
     company_id     INTEGER NOT NULL REFERENCES companies (id),
     position       TEXT    NOT NULL,
-    status         TEXT    NOT NULL CHECK (status IN ('applied', 'pending', 'rejected')),
+    status         TEXT    NOT NULL CHECK (status IN ('applied', 'pending', 'closed')),
     submitted_date TEXT    NOT NULL,
     closed_date    TEXT,
     resume_version TEXT,
     url            TEXT,
 
-    CHECK ((status = 'rejected') = (closed_date IS NOT NULL))
+    CHECK ((status = 'closed') = (closed_date IS NOT NULL))
 );
 
 CREATE TABLE application_locations (

@@ -35,7 +35,7 @@ public class JobApplication {
     public enum ApplicationStatus {
         APPLIED,
         PENDING,
-        REJECTED
+        CLOSED
     }
 
     @Id
@@ -72,9 +72,22 @@ public class JobApplication {
     @PrePersist
     @PreUpdate
     void validateClosedDate() {
-        if ((status == ApplicationStatus.REJECTED) != (closedDate != null)) {
-            log.info("status REJECTED must not have a defined application closed date");
-            throw new ApplicationException("application close date must be set if and only if status is REJECTED");
+        if ((status == ApplicationStatus.CLOSED) != (closedDate != null)) {
+            log.info("status CLOSED must not have a defined application closed date");
+            throw new ApplicationException("application close date must be set if and only if status is CLOSED");
         }
+    }
+
+    public void closeApplication(LocalDate date) {
+        status = ApplicationStatus.CLOSED;
+        closedDate = date;
+    }
+
+    public void reopenApplication(ApplicationStatus status) {
+        if (status == ApplicationStatus.CLOSED)
+            throw new ApplicationException("cannot reopen an application with status CLOSED");
+
+        this.status = status;
+        closedDate = null;
     }
 }

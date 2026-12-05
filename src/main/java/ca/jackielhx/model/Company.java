@@ -1,5 +1,6 @@
 package ca.jackielhx.model;
 
+import ca.jackielhx.ApplicationException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -8,12 +9,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "companies")
 @Getter
-@RequiredArgsConstructor
+@NoArgsConstructor
 public class Company {
 
     @Id
@@ -23,4 +24,11 @@ public class Company {
     @NotNull
     @Column(nullable = false, unique = true)
     private String name;
+
+    public Company(String name) {
+        if (name.strip().isEmpty())
+            throw new ApplicationException("company name cannot be empty");
+
+        this.name = name;
+    }
 }
