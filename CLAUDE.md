@@ -6,4 +6,4 @@ A list of development guidelines in no particular order.
 - `ca.jackielhx.model` database modelling
 - `ca.jackielhx.repository` CRUD interfaces
 - `ca.jackielhx.service` MCP tooling services
-- Throw all application related errors with `ca.jackielhx.ApplicationException`
+- Throw all application related errors with @src/main/java/ca/jackielhx/ApplicationException.java
