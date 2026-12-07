@@ -17,7 +17,7 @@ import lombok.RequiredArgsConstructor;
 public class ListCompanyTool {
     private final CompanyRepository companies;
 
-    @McpTool(name = "list_companies", description = "List the names of all known companies. Reuse these names to stay consistent with existing entires.", annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false))
+    @McpTool(name = "list_companies", description = "List the names of all known companies. Reuse these names to stay consistent with existing entries.", annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false))
     @Transactional(readOnly = true)
     public List<String> listCompanies() {
         return companies.findAll(Sort.by("name")).stream()
