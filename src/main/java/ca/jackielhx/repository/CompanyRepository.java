@@ -1,6 +1,5 @@
 package ca.jackielhx.repository;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,6 +10,12 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
 
     Optional<Company> findByName(String name);
 
-    @Override
-    List<Company> findAll();
+    /**
+     * Find or create a new company by name
+     */
+    default Company findOrCreate(String name) {
+        return this.findByName(name).orElseGet(() -> {
+            return this.save(new Company(name));
+        });
+    }
 }

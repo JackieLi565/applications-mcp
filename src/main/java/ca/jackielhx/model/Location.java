@@ -1,6 +1,5 @@
 package ca.jackielhx.model;
 
-import ca.jackielhx.ApplicationException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -24,9 +23,6 @@ public class Location {
     private String name;
 
     public Location(String name) {
-        if (name.strip().isEmpty())
-            throw new ApplicationException("location name cannot be empty");
-
-        this.name = name;
+        this.name = name.strip();
     }
 }

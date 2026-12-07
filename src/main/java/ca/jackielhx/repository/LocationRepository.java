@@ -1,6 +1,5 @@
 package ca.jackielhx.repository;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,6 +10,12 @@ public interface LocationRepository extends JpaRepository<Location, Long> {
 
     Optional<Location> findByName(String name);
 
-    @Override
-    List<Location> findAll();
+    /**
+     * Find or create a new location by name
+     */
+    default Location findOrCreate(String name) {
+        return this.findByName(name).orElseGet(() -> {
+            return this.save(new Location(name));
+        });
+    }
 }

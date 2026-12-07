@@ -1,4 +1,4 @@
-package ca.jackielhx.service;
+package ca.jackielhx.tool;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -6,27 +6,21 @@ import java.util.List;
 import ca.jackielhx.model.JobApplication.ApplicationStatus;
 import ca.jackielhx.model.JobApplication;
 import ca.jackielhx.model.Location;
-import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import lombok.Value;
 
 @Value
 @Builder
-public class JobApplicationSummary {
+public class JobApplicationResponse {
 
-    @NotNull
     Long id;
 
-    @NotNull
     String company;
 
-    @NotNull
     String position;
 
-    @NotNull
     ApplicationStatus status;
 
-    @NotNull
     LocalDate submittedDate;
 
     LocalDate closedDate;
@@ -35,11 +29,10 @@ public class JobApplicationSummary {
 
     String url;
 
-    @NotNull
     List<String> locations;
 
-    public static JobApplicationSummary from(JobApplication application) {
-        return JobApplicationSummary.builder()
+    public static JobApplicationResponse from(JobApplication application) {
+        return JobApplicationResponse.builder()
                 .id(application.getId())
                 .company(application.getCompany().getName())
                 .position(application.getPosition())

@@ -1,4 +1,4 @@
-package ca.jackielhx.service;
+package ca.jackielhx.tool;
 
 import java.util.List;
 
@@ -14,11 +14,11 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class LocationService {
+public class ListLocationTool {
 
     private final LocationRepository locations;
 
-    @McpTool(name = "list_locations", description = "List the names of all known locations. Reuse these names to stay consistent with existing entries.", annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false))
+    @McpTool(name = "list_locations", description = "ist the names of all known locations. Reuse these names to stay consistent with existing entries.", annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, idempotentHint = true, openWorldHint = false))
     @Transactional(readOnly = true)
     public List<String> listLocations() {
         return locations.findAll(Sort.by("name")).stream()
