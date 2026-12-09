@@ -48,4 +48,37 @@ class JobApplicationTest {
                 .isInstanceOf(ApplicationException.class);
         assertThat(application.getClosedDate()).isEqualTo(CLOSED_DATE);
     }
+
+    @ParameterizedTest
+    @EnumSource(names = { "APPLIED", "PENDING" })
+    void validateClosedDateRejectsOpenStatusWithClosedDate(ApplicationStatus status) {
+        JobApplication application = new JobApplication();
+        application.setCompany(new Company("Acme Corp"));
+        application.setPosition("Software Engineer");
+        application.setStatus(status);
+        application.setClosedDate(CLOSED_DATE);
+
+        assertThatThrownBy(application::validateClosedDate)
+                .isInstanceOf(ApplicationException.class)
+                .hasMessageContaining("Acme Corp")
+                .hasMessageContaining("Software Engineer")
+                .hasMessageContaining(status.name())
+                .hasMessageContaining(CLOSED_DATE.toString());
+    }
+
+    @Test
+    void validateClosedDateRejectsClosedStatusWithoutClosedDate() {
+        JobApplication application = new JobApplication();
+        application.setCompany(new Company("Acme Corp"));
+        application.setPosition("Software Engineer");
+        application.setStatus(ApplicationStatus.CLOSED);
+        application.setClosedDate(null);
+
+        assertThatThrownBy(application::validateClosedDate)
+                .isInstanceOf(ApplicationException.class)
+                .hasMessageContaining("Acme Corp")
+                .hasMessageContaining("Software Engineer")
+                .hasMessageContaining(ApplicationStatus.CLOSED.name())
+                .hasMessageContaining("null");
+    }
 }

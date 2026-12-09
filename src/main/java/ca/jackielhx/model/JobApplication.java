@@ -73,8 +73,16 @@ public class JobApplication {
     @PreUpdate
     void validateClosedDate() {
         if ((status == ApplicationStatus.CLOSED) != (closedDate != null)) {
-            log.info("status CLOSED must not have a defined application closed date");
-            throw new ApplicationException("application close date must be set if and only if status is CLOSED");
+            String fix = status == ApplicationStatus.CLOSED
+                    ? "CLOSED applications must have a closed date. Provide the date the application was closed."
+                    : String.format(
+                            "%s applications cannot have a closed date. Remove the closed date from this application.",
+                            status);
+            String message = String.format(
+                    "The %s application at %s has status %s and closed date %s. %s",
+                    position, company.getName(), status, closedDate, fix);
+            log.info("invalid application state status {} with closed date {}", status, closedDate);
+            throw new ApplicationException(message);
         }
     }
 
@@ -85,7 +93,8 @@ public class JobApplication {
 
     public void reopenApplication(ApplicationStatus status) {
         if (status == ApplicationStatus.CLOSED)
-            throw new ApplicationException("cannot reopen an application with status CLOSED");
+            throw new ApplicationException(
+                    "An application cannot be reopened with status CLOSED. Use APPLIED or PENDING instead.");
 
         this.status = status;
         closedDate = null;
