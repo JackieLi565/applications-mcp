@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,42 +38,71 @@ class TrackApplicationToolTest {
     private LocationRepository locations;
 
     @Test
-    void addJobApplicationAppliesDefaults() {
-        JobApplicationResponse response = tool.addJobApplication("Acme", "Engineer", null, null, null, null);
-
-        assertThat(response.getStatus()).isEqualTo(ApplicationStatus.APPLIED);
-        assertThat(response.getSubmittedDate()).isEqualTo(LocalDate.now());
-        assertThat(response.getClosedDate()).isNull();
-    }
-
-    @Test
-    void addJobApplicationKeepsExplicitSubmittedDate() {
-        LocalDate submitted = LocalDate.of(2026, 3, 15);
-
-        JobApplicationResponse response = tool.addJobApplication("Acme", "Engineer", submitted, null, null, null);
-
-        assertThat(response.getSubmittedDate()).isEqualTo(submitted);
-    }
-
-    @Test
-    void addJobApplicationStripsCompanyToReuseExistingCompany() {
+    void trackJobApplicationsStripsCompanyToReuseExistingCompany() {
         Company existing = companies.save(new Company("Acme"));
 
-        JobApplicationResponse response = tool.addJobApplication("  Acme  ", "Engineer", null, null, null, null);
+        tool.trackJobApplications(List.of(new JobApplicationRequest("  Acme  ", "Engineer", null, null, null, null)));
 
-        JobApplication application = jobApplications.findById(response.getId()).orElseThrow();
+        JobApplication application = jobApplications.findAll().get(0);
         assertThat(application.getCompany().getId()).isEqualTo(existing.getId());
         assertThat(companies.count()).isEqualTo(1);
     }
 
     @Test
-    void addJobApplicationStripsLocationsToReuseExistingLocation() {
+    void trackJobApplicationsStripsLocationsToReuseExistingLocation() {
         Location existing = locations.save(new Location("Toronto"));
 
-        JobApplicationResponse response = tool.addJobApplication("Acme", "Engineer", null, null, null,
-                List.of("  Toronto  "));
+        tool.trackJobApplications(List.of(
+                new JobApplicationRequest("Acme", "Engineer", null, null, null, List.of("  Toronto  "))));
 
-        JobApplication application = jobApplications.findById(response.getId()).orElseThrow();
+        JobApplication application = jobApplications.findAll().get(0);
+        assertThat(application.getLocations()).extracting(Location::getId).containsExactly(existing.getId());
+        assertThat(locations.count()).isEqualTo(1);
+    }
+
+    @Test
+    void trackJobApplicationsTracksAllAsApplied() {
+        TrackedJobApplicationsResponse response = tool.trackJobApplications(List.of(
+                new JobApplicationRequest("Acme", "Engineer", null, null, null, List.of("Toronto")),
+                new JobApplicationRequest("Globex", "Developer", LocalDate.of(2026, 3, 15), "v2", null, null)));
+
+        assertThat(response.getTracked()).isEqualTo(2);
+        assertThat(response.getStatusCounts()).containsExactlyEntriesOf(Map.of(ApplicationStatus.APPLIED, 2L));
+        assertThat(response.getMessage()).contains("list_applications");
+        assertThat(jobApplications.count()).isEqualTo(2);
+    }
+
+    @Test
+    void trackJobApplicationsDefaultsSubmittedDateToToday() {
+        LocalDate before = LocalDate.now();
+
+        tool.trackJobApplications(List.of(new JobApplicationRequest("Acme", "Engineer", null, null, null, null)));
+
+        LocalDate after = LocalDate.now();
+        JobApplication application = jobApplications.findAll().get(0);
+        assertThat(application.getSubmittedDate()).isBetween(before, after);
+    }
+
+    @Test
+    void trackHistoricalJobApplicationsStripsCompanyToReuseExistingCompany() {
+        Company existing = companies.save(new Company("Acme"));
+
+        tool.trackHistoricalJobApplications(List.of(new HistoricalJobApplicationRequest("  Acme  ", "Engineer",
+                ApplicationStatus.PENDING, LocalDate.of(2026, 3, 15), null, null, null, null)));
+
+        JobApplication application = jobApplications.findAll().get(0);
+        assertThat(application.getCompany().getId()).isEqualTo(existing.getId());
+        assertThat(companies.count()).isEqualTo(1);
+    }
+
+    @Test
+    void trackHistoricalJobApplicationsStripsLocationsToReuseExistingLocation() {
+        Location existing = locations.save(new Location("Toronto"));
+
+        tool.trackHistoricalJobApplications(List.of(new HistoricalJobApplicationRequest("Acme", "Engineer",
+                ApplicationStatus.PENDING, LocalDate.of(2026, 3, 15), null, null, null, List.of("  Toronto  "))));
+
+        JobApplication application = jobApplications.findAll().get(0);
         assertThat(application.getLocations()).extracting(Location::getId).containsExactly(existing.getId());
         assertThat(locations.count()).isEqualTo(1);
     }

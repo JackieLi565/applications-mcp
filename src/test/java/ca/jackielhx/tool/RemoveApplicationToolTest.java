@@ -4,7 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.LocalDate;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +14,11 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import ca.jackielhx.ApplicationException;
+import ca.jackielhx.model.JobApplication;
+import ca.jackielhx.model.JobApplication.ApplicationStatus;
+import ca.jackielhx.repository.CompanyRepository;
 import ca.jackielhx.repository.JobApplicationRepository;
+import ca.jackielhx.repository.LocationRepository;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -26,10 +31,13 @@ class RemoveApplicationToolTest {
     private RemoveApplicationTool tool;
 
     @Autowired
-    private TrackApplicationTool trackTool;
+    private JobApplicationRepository jobApplications;
 
     @Autowired
-    private JobApplicationRepository jobApplications;
+    private CompanyRepository companies;
+
+    @Autowired
+    private LocationRepository locations;
 
     @Test
     void removeApplicationRejectsUnknownId() {
@@ -40,8 +48,16 @@ class RemoveApplicationToolTest {
 
     @Test
     void removeApplicationReturnsRemovedApplication() {
-        JobApplicationResponse tracked = trackTool.addJobApplication("Acme", "Engineer", LocalDate.of(2026, 3, 15),
-                "v1", "https://acme.example/jobs/1", List.of("Toronto", "Remote"));
+        JobApplication application = new JobApplication();
+        application.setCompany(companies.findOrCreate("Acme"));
+        application.setPosition("Engineer");
+        application.setStatus(ApplicationStatus.APPLIED);
+        application.setSubmittedDate(LocalDate.of(2026, 3, 15));
+        application.setResumeVersion("v1");
+        application.setUrl("https://acme.example/jobs/1");
+        application.setLocations(new HashSet<>(Set.of(locations.findOrCreate("Toronto"),
+                locations.findOrCreate("Remote"))));
+        JobApplicationResponse tracked = JobApplicationResponse.from(jobApplications.save(application));
 
         JobApplicationResponse removed = tool.removeApplication(tracked.getId());
 

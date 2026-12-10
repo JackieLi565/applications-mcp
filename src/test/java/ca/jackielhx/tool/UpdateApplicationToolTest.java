@@ -4,7 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,9 +35,6 @@ class UpdateApplicationToolTest {
     private UpdateApplicationTool tool;
 
     @Autowired
-    private TrackApplicationTool trackTool;
-
-    @Autowired
     private JobApplicationRepository jobApplications;
 
     @Autowired
@@ -53,7 +53,7 @@ class UpdateApplicationToolTest {
 
     @Test
     void updateJobApplicationDetailsRedirectsClosedStatusToCloseApplication() {
-        JobApplicationResponse original = trackTool.addJobApplication("Acme", "Engineer", null, null, null, null);
+        JobApplication original = saveApplication("Acme");
 
         assertThatThrownBy(() -> tool.updateJobApplicationDetails(original.getId(), null, null,
                 ApplicationStatus.CLOSED, null, null, null, null))
@@ -76,7 +76,7 @@ class UpdateApplicationToolTest {
 
     @Test
     void closeJobApplicationDefaultsToToday() {
-        JobApplicationResponse original = trackTool.addJobApplication("Acme", "Engineer", null, null, null, null);
+        JobApplication original = saveApplication("Acme");
 
         JobApplicationResponse closed = tool.closeJobApplication(original.getId(), null);
 
@@ -87,7 +87,7 @@ class UpdateApplicationToolTest {
     @Test
     void closeJobApplicationKeepsExplicitDate() {
         LocalDate closedDate = LocalDate.of(2026, 11, 1);
-        JobApplicationResponse original = trackTool.addJobApplication("Acme", "Engineer", null, null, null, null);
+        JobApplication original = saveApplication("Acme");
 
         JobApplicationResponse closed = tool.closeJobApplication(original.getId(), closedDate);
 
@@ -98,7 +98,7 @@ class UpdateApplicationToolTest {
     @Test
     void updateJobApplicationDetailsStripsCompanyToReuseExistingCompany() {
         Company existing = companies.save(new Company("Acme"));
-        JobApplicationResponse original = trackTool.addJobApplication("Globex", "Engineer", null, null, null, null);
+        JobApplication original = saveApplication("Globex");
 
         tool.updateJobApplicationDetails(original.getId(), "  Acme  ", null, null, null, null, null, null);
 
@@ -110,8 +110,7 @@ class UpdateApplicationToolTest {
     @Test
     void updateJobApplicationDetailsStripsLocationsToReuseExistingLocation() {
         Location existing = locations.save(new Location("Toronto"));
-        JobApplicationResponse original = trackTool.addJobApplication("Acme", "Engineer", null, null, null,
-                List.of("Waterloo"));
+        JobApplication original = saveApplication("Acme", "Waterloo");
 
         tool.updateJobApplicationDetails(original.getId(), null, null, null, null, null, null,
                 List.of("  Toronto  "));
@@ -119,5 +118,16 @@ class UpdateApplicationToolTest {
         JobApplication application = jobApplications.findById(original.getId()).orElseThrow();
         assertThat(application.getLocations()).extracting(Location::getId).containsExactly(existing.getId());
         assertThat(locations.count()).isEqualTo(2);
+    }
+
+    private JobApplication saveApplication(String company, String... locationNames) {
+        JobApplication application = new JobApplication();
+        application.setCompany(companies.findOrCreate(company));
+        application.setPosition("Engineer");
+        application.setStatus(ApplicationStatus.APPLIED);
+        application.setSubmittedDate(LocalDate.now());
+        application.setLocations(Arrays.stream(locationNames).map(locations::findOrCreate)
+                .collect(Collectors.toCollection(HashSet::new)));
+        return jobApplications.save(application);
     }
 }
